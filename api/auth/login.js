@@ -1,0 +1,2 @@
+import {nonce,setCookie} from '../../lib/core.js';
+export default function(req,res){if(req.method!=='GET')return res.status(405).end();const state=nonce();res.setHeader('Set-Cookie',setCookie('gb_state',state,600));const q=new URLSearchParams({client_id:process.env.DISCORD_CLIENT_ID,redirect_uri:process.env.DISCORD_REDIRECT_URI,response_type:'code',scope:'identify',state});res.redirect(302,'https://discord.com/oauth2/authorize?'+q);}

@@ -1,3 +1,4 @@
+import {read,settingsKey} from '../lib/core.js';
 import pg from 'pg';
 let pool;
 const count = x => Number.isSafeInteger(x) && x >= 0 ? x : 0;
@@ -13,6 +14,6 @@ export default async function handler(req,res) {
  const {rows}=await pool.query('SELECT content FROM public.boost_storage WHERE storage_key=$1',['website-'+id+'.json']);
  if(!rows.length)return res.status(503).json({error:'Waiting for bot snapshot'});
  const s=JSON.parse(rows[0].content); if(s.schema!==1||s.guildId!==id||!Array.isArray(s.staff))throw Error('Invalid snapshot');
- return res.status(200).json({name:str(s.name),brand:str(s.brand),icon:img(s.icon),memberCount:count(s.memberCount),trackedCompleted:count(s.trackedCompleted),updatedAt:str(s.updatedAt),staff:s.staff.map(m=>({name:str(m.name),avatar:img(m.avatar),trackedClaimed:count(m.trackedClaimed),trackedCompleted:count(m.trackedCompleted),importedClaimed:count(m.importedClaimed),importedCompleted:count(m.importedCompleted),vouches:count(m.vouches),verifiedVouches:count(m.verifiedVouches)}))});
+ const cfg=await read(settingsKey())||{}; return res.status(200).json({appearance:{title:cfg.title,headline:cfg.headline,description:cfg.description,color:cfg.color},historicalCompleted:count(cfg.historicalCompleted),historicalVouches:count(cfg.historicalVouches),name:str(s.name),brand:str(s.brand),icon:img(s.icon),memberCount:count(s.memberCount),trackedCompleted:count(s.trackedCompleted),updatedAt:str(s.updatedAt),staff:s.staff.map(m=>({id:str(m.id),name:str(cfg.staff?.[m.id]?.name||m.name),extra:cfg.staff?.[m.id]||null,avatar:img(m.avatar),trackedClaimed:count(m.trackedClaimed),trackedCompleted:count(m.trackedCompleted),importedClaimed:count(m.importedClaimed),importedCompleted:count(m.importedCompleted),vouches:count(m.vouches),verifiedVouches:count(m.verifiedVouches)}))});
  }catch{ return res.status(503).json({error:'Statistics temporarily unavailable'}); }
 }
