@@ -78,3 +78,11 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
 }
 @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }
 @media (prefers-reduced-motion: reduce) { .person, .tile, .guidegrid article { transition: none; transform: none; } }
+
+.vouch-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; }
+.vouch-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.vouch-card:hover { border-color: var(--accent); }
+.vouch-top, .vouch-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vouch-tag { color: #c5bcff; background: #7562ed22; border: 1px solid #7562ed66; padding: 4px 9px; border-radius: 999px; font-size: 12px; }
+.vouch-card p { margin: 14px 0; }
+.vouch-meta { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 12px; }

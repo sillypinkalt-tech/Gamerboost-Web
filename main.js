@@ -5,6 +5,7 @@ const completed = m => number(m.trackedCompleted) + number(m.importedCompleted) 
 const claimed = m => number(m.trackedClaimed) + number(m.importedClaimed) + number(m.extra?.claimed);
 const vouches = m => number(m.vouches) + number(m.extra?.vouches);
 let staff = [];
+let vouchRecords = [];
 let settings = {};
 let loading = false;
 let favorites = new Set();
@@ -107,6 +108,27 @@ function renderDirectory() {
   updateCompareBar();
   if (!people.length) root.append(element('p', $('favoritesOnly').checked ? 'No saved profiles match.' : query ? 'No matching middlemen.' : 'No middlemen in the latest snapshot.'));
 }
+function renderVouches() {
+  const root = $('vouchList');
+  root.replaceChildren();
+  const people = new Map(staff.map(m => [m.id, m]));
+  const records = [...vouchRecords].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  $('vouchCount').textContent = records.length.toLocaleString() + ' verified records';
+  for (const v of records) {
+    const person = people.get(v.middlemanId);
+    const card = element('article', undefined, 'vouch-card');
+    const top = element('div', undefined, 'vouch-top');
+    top.append(element('strong', person?.name || 'Middleman'), element('span', v.source === 'previous-server' ? 'Previous Server' : 'Verified trade', 'vouch-tag'));
+    card.append(top, element('p', 'A participant in a completed trade submitted an anonymous vouch.'));
+    const meta = element('div', undefined, 'vouch-meta');
+    const date = new Date(v.createdAt);
+    meta.append(element('span', Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleString()));
+    meta.append(element('span', v.rating ? `${v.rating}/5` : 'Rating not recorded'));
+    card.append(meta);
+    root.append(card);
+  }
+  if (!records.length) root.append(element('p', 'No verified vouch records are available in the latest bot snapshot.'));
+}
 function renderRanking() {
   const root = $('ranking');
   root.replaceChildren();
@@ -136,6 +158,7 @@ async function load() {
   try {
     const s = await request('/api/stats');
     staff = Array.isArray(s.staff) ? s.staff : [];
+    vouchRecords = Array.isArray(s.vouches) ? s.vouches : [];
     selectedProfiles = new Set([...selectedProfiles].filter(id => staff.some(m => m.id === id)));
     const appearance = s.appearance || {};
     const name = appearance.title || 'GameBoost';
@@ -163,6 +186,7 @@ async function load() {
     $('retry').hidden = true;
     renderDirectory();
     renderRanking();
+    renderVouches();
   } catch {
     $('status').textContent = 'Statistics unavailable' + (staff.length ? ' · Showing previous data' : '');
     $('retry').hidden = false;
