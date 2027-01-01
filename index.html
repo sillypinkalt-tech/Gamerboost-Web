@@ -1,1 +1,115 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameBoost | Community</title><link rel="stylesheet" href="/style.css"><script type="module" src="/main.js"></script></head><body><header><a href="/" class="brand" id="brand">◈ GAMEBOOST</a><nav><a id="login" href="/api/auth/login">Login with Discord</a><a href="#stats">Statistics</a><a href="#staff">Middlemen</a></nav></header><main><section class="hero"><span class="eyebrow">COMMUNITY TRANSPARENCY</span><h1 id="headline">Know who you're<br>trading with.</h1><p id="description">Explore community activity and middleman records, synchronized from Discord.</p><a class="cta" href="#staff">Explore staff →</a></section><section id="stats"><div class="heading"><h2>Community at a glance</h2><span id="status" role="status">Loading live statistics…</span></div><div id="metrics" class="metrics"></div></section><section id="staff"><div class="heading"><h2>Meet the middlemen</h2><input id="search" placeholder="Search staff" aria-label="Search staff"></div><div id="people" class="people"></div><p class="note">Totals may include manually imported historical records. Statistics do not guarantee a safe trade.</p></section><section id="account" hidden><h2 id="who"></h2><button id="verify">Verify with Discord</button> <button id="logout">Sign out</button></section><section id="admin" hidden><h2>Owner dashboard</h2><p>Additional historical counts only; do not enter records already imported in Discord. Server-wide additions must exclude staff additions. These settings affect the website only.</p><div class="editgrid"><label>Website name<input id="title"></label><label>Headline<input id="editHeadline"></label><label>Description<input id="editDescription"></label><label>Accent<input id="color" type="color"></label><label>Verified role ID<input id="verifiedRole"></label><label>Additional server completions<input id="historicalCompleted" type="number" min="0"></label><label>Additional server vouches<input id="historicalVouches" type="number" min="0"></label></div><div id="staffedit"></div><button id="save">Save settings</button><p id="saved" role="status"></p></section></main><footer>GameBoost · Discord community statistics</footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10111c">
+  <title>GameBoost | Community</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" id="brand">◈ GameBoost</a>
+    <nav aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#staff">Middlemen</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#guide">Guide</a>
+    </nav>
+    <a class="button" id="login" href="/api/auth/login">Discord login</a>
+    <a class="button" id="accountlink" href="#account" hidden>My account</a>
+  </header>
+  <main>
+    <section class="hero" id="home">
+      <span class="eyebrow">GAMING COMMUNITY</span>
+      <h1 id="headline">Welcome to GameBoost</h1>
+      <p id="description">Explore our community and middleman records, updated from Discord.</p>
+      <div class="actions">
+        <a class="button" href="#staff">Explore middlemen</a>
+        <a class="button secondary" href="#guide">How it works</a>
+      </div>
+    </section>
+    <section id="stats">
+      <div class="heading"><h2>Community overview</h2><span id="status" role="status">Loading statistics…</span></div>
+      <div id="metrics" class="metrics"></div>
+      <button id="retry" class="secondary" hidden>Retry loading</button>
+    </section>
+    <section id="staff">
+      <div class="heading">
+        <h2>Middlemen directory</h2>
+        <div class="filters">
+          <input id="search" placeholder="Search middlemen" aria-label="Search middlemen">
+          <select id="sort" aria-label="Sort middlemen">
+            <option value="completed">Most completed</option>
+            <option value="vouches">Most vouches</option>
+            <option value="name">Name A–Z</option>
+          </select>
+        </div>
+      </div>
+      <div class="directory-tools">
+        <label class="check-label"><input id="favoritesOnly" type="checkbox"> Saved profiles only</label>
+        <span id="resultCount" role="status"></span>
+        <button id="clearFilters" class="secondary" type="button">Clear filters</button>
+      </div>
+      <div id="compareBar" class="compare-bar" hidden>
+        <span id="compareCount" role="status"></span>
+        <button id="openCompare" type="button">Compare profiles</button>
+        <button id="clearCompare" class="secondary" type="button">Clear selection</button>
+      </div>
+      <div id="people" class="people"></div>
+      <button id="moreProfiles" class="secondary" type="button" hidden>Show more profiles</button>
+      <p class="note">Records can include historical additions. Statistics do not guarantee a safe trade.</p>
+    </section>
+    <section id="leaderboard">
+      <div class="heading"><h2>Middlemen leaderboard</h2><label>Rank by
+        <select id="rankMetric"><option value="completed">Completed trades</option><option value="vouches">Vouches</option><option value="claimed">Claimed tickets</option></select>
+      </label></div>
+      <div id="ranking" class="ranking"></div>
+    </section>
+    <section id="guide">
+      <h2>Community guide</h2>
+      <div class="guidegrid">
+        <article><h3>Find a middleman</h3><p>Browse the directory and compare available records. Check the current staff list in Discord before contacting anyone.</p></article>
+        <article><h3>Open a ticket</h3><p>Visit your community’s Discord server and use its ticket panel. Follow the instructions posted in the ticket.</p></article>
+        <article><h3>About these stats</h3><p>Counts come from the latest bot snapshot and any historical records added by the owner.</p></article>
+      </div>
+      <details><summary>How often do stats update?</summary><p>The bot publishes a snapshot roughly once a minute while it is online.</p></details>
+      <details><summary>How do I update my records?</summary><p>Use the community’s Discord commands or contact the server owner about historical records.</p></details>
+    </section>
+    <section id="account" hidden>
+      <h2 id="who"></h2>
+      <div class="actions"><button id="verify">Verify with Discord</button><button class="secondary" id="logout">Sign out</button></div>
+      <p id="accountstatus" role="status"></p>
+    </section>
+    <section id="admin" hidden>
+      <h2>Owner dashboard</h2>
+      <p>Website settings are saved separately from Discord. Add only historical counts that are not already included in bot records.</p>
+      <form id="settings">
+        <div class="editgrid">
+          <label>Website name<input id="title" maxlength="80"></label>
+          <label>Headline<input id="editHeadline" maxlength="150"></label>
+          <label>Description<input id="editDescription" maxlength="500"></label>
+          <label>Accent color<input id="color" type="color" value="#7562ed"></label>
+          <label>Verified role ID<input id="verifiedRole"></label>
+          <label>Additional server completions<input id="historicalCompleted" type="number" min="0" max="100000000"></label>
+          <label>Additional server vouches<input id="historicalVouches" type="number" min="0" max="100000000"></label>
+        </div>
+        <p id="brandPreview" class="preview" aria-live="polite"></p>
+        <h3>Historical staff records</h3>
+        <div id="staffedit"></div>
+        <button id="save" type="submit">Save settings</button>
+        <p id="saved" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <dialog id="profile"><div id="profilecontent"></div><button id="closeprofile" class="secondary">Close</button></dialog>
+  <dialog id="compareDialog" class="compare-dialog">
+    <h2>Compare middlemen</h2>
+    <div id="compareContent" class="compare-grid"></div>
+    <button id="closeCompare" class="secondary" type="button">Close</button>
+  </dialog>
+  <a id="backTop" class="back-top" href="#home" hidden>↑ Back to top</a>
+  <footer id="footer">GameBoost · Community statistics</footer>
+</body>
+</html>
